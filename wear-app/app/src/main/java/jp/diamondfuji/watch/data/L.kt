@@ -144,7 +144,6 @@ object L {
         "六郷土手" to "Rokugo Embankment (Tama River)",
         "東京ゲートブリッジ" to "Tokyo Gate Bridge (walkway)",
         "風の丘公園" to "Kaze-no-Oka Park (Nerima)",
-        "西荻窪駅" to "Nishi-Ogikubo Station Platform (Suginami)",
         "国立 富士見通り" to "Kunitachi Fujimi-dori Street",
         "小金井公園" to "Koganei Park",
         "武蔵野の森公園" to "Musashino-no-Mori Park (Chofu)",
