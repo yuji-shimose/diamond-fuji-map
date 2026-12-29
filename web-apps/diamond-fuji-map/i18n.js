@@ -44,7 +44,7 @@
     '届かない': 'Out of reach', '1倍': '1×', '24mm 未満': 'under 24 mm',
     '○ 見えた': '○ Seen', '△ 少し': '△ Partly', '× 見えなかった': '× Not seen', '保存しました。': 'Saved.', '記録を消す': 'Delete',
     '晴れそう': 'Clear', '雲あり': 'Some clouds', 'くもり': 'Cloudy', '雨かも': 'Rain likely',
-    '見る場所': 'Your spot', '富士山': 'Mt. Fuji', '風 m/s': 'Wind m/s', '見通し km': 'Vis. km',
+    '見る場所': 'Your spot', '富士山': 'Mt. Fuji', '風 m/s': 'Wind m/s', '見通し km': 'Vis. km', '気温 ℃': 'Temp °C',
     '澄んでいそう': 'clear air', '少しかすみそう': 'slightly hazy', 'かすみそう': 'hazy', '晴れでもかすみそう': 'Hazy even if clear',
     '🌫 少しかすみそう': '🌫 Slightly hazy', '🌫 かすみそう': '🌫 Hazy',
     '映りそう': 'likely', '少し揺れそう': 'some ripples', '映りにくい': 'unlikely',
@@ -208,8 +208,11 @@
     [/^(.+?)に映る逆さ富士も狙える地点です。16日以内なら風の予報から映りやすさを出します。$/, (m, l) => `You can also catch Fuji reflected in ${l} here. Within 16 days, the wind forecast shows how likely it is.`],
     [/逆さ富士（(.+?)）：/, (m, l) => `Reflection (${l}): `],
     [/^空の澄み具合：/, () => 'Air clarity:\uE002'],
+    [/^現地の寒さ：/, () => 'Cold at the spot:\uE002'],
+    [/^(−?\d+)℃・体感 (−?\d+)℃$/, (m, a, b) => `${a}°C (feels ${b}°C)`],
+    [/^（(\d+:\d\d)ごろ(、しっかり防寒を|、手袋・帽子があると安心)?）$/, (m, t, w) => `\uE002(around ${t}${w ? (w.includes('防寒') ? '; dress warmly' : '; bring gloves and a hat') : ''})`],
     [/^（(\d+:\d\d)ごろの見通し 約 (\d+) km、富士山まで (\d+) km）$/, (m, t, v, k) => `\uE002(visibility around ${t}: about ${v} km; Mt. Fuji is ${k} km away)`],
-    [/^天気の予報：雲の量 (\d+)%（この場所）・(\d+)%（富士山）、降水確率 (\d+)%(?:、見通し 約 (\d+) km（富士山まで (\d+) km）)?$/, (m, a, f, p, v, k) => `Forecast: cloud cover ${a}% (here), ${f}% (Mt. Fuji); chance of rain ${p}%` + (v ? `; visibility about ${v} km (Mt. Fuji is ${k} km away)` : '')],
+    [/^天気の予報：雲の量 (\d+)%（この場所）・(\d+)%（富士山）、降水確率 (\d+)%(?:、見通し 約 (\d+) km（富士山まで (\d+) km）)?(?:、気温 (−?\d+)℃（体感 (−?\d+)℃）)?$/, (m, a, f, p, v, k, c, e) => `Forecast: cloud cover ${a}% (here), ${f}% (Mt. Fuji); chance of rain ${p}%` + (v ? `; visibility about ${v} km (Mt. Fuji is ${k} km away)` : '') + (c ? `; ${c}°C (feels ${e}°C)` : '')],
     [/（(\d+:\d\d)ごろの風 ([\d.]+) m\/s）/, (m, t, w) => ` (wind around ${t}: ${w} m/s)`],
     [/^(.+?)から富士山頂$/, (m, a) => `From ${a === '現在地' ? 'your location' : a} to the summit`],
     [/^(右|左)へ (\d+)°$/, (m, d, n) => `Turn ${d === '右' ? 'right' : 'left'} ${n}°`],
@@ -321,7 +324,7 @@
     d.insertAdjacentHTML('beforeend', `<h3>Methods</h3>
 <p>The sun's position uses a simplified astronomical formula and the moon's uses Meeus's formulas (main terms of ELP-2000/82), including parallax from the observer, the earth's curvature and atmospheric refraction. Accuracy is about ±1 day and a few minutes for the sun, and a few minutes for the moon. Blocking by terrain is judged from GSI elevation tiles resampled to about 300 m (about 1 km beyond 120 km from Mt. Fuji). Small ridges, trees, buildings and weather are not considered. Mt. Fuji itself (within 10 km of the summit) is excluded, and the summit is Kengamine (3,776 m). The moon moves several degrees a day, so a place does not see Pearl Fuji every month. Days when it passes within 1° of the summit are also listed.</p>
 <h3>Weather</h3>
-<p>The ☀⛅☁☂ marks are estimates from forecast cloud cover and precipitation probability at your spot and at Mt. Fuji (Open-Meteo, up to 16 days ahead). 🌫 is an air-clarity estimate for days when haze may hide Mt. Fuji even under clear skies. It compares forecast near-ground visibility (the shorter of your spot and Mt. Fuji) with the distance to Mt. Fuji (capped at 20 km): under half is "hazy", short of it is "slightly hazy". Near-ground visibility can differ from conditions on mountains or across the distant sky.</p>
+<p>The ☀⛅☁☂ marks are estimates from forecast cloud cover and precipitation probability at your spot and at Mt. Fuji (Open-Meteo, up to 16 days ahead). 🌫 is an air-clarity estimate for days when haze may hide Mt. Fuji even under clear skies. It compares forecast near-ground visibility (the shorter of your spot and Mt. Fuji) with the distance to Mt. Fuji (capped at 20 km): under half is "hazy", short of it is "slightly hazy". Near-ground visibility can differ from conditions on mountains or across the distant sky. Temperature (and feels-like temperature) is the forecast at your spot at the viewing time. Feels-like accounts for wind and humidity; use it to dress for the wait.</p>
 <h3>View preview</h3>
 <p>The mountain shape is computed from GSI elevation data; trees and buildings in front are not included. Focal lengths are full-frame (35 mm) values; use about 2/3 for APS-C and 1/2 for Micro Four Thirds.</p>
 <h3>Gray areas</h3>
