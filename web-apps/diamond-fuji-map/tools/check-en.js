@@ -61,7 +61,9 @@ function grab() {
   await step('カレンダー', async () => { await p.click('#nbx'); await p.click('#dateb'); await p.waitForTimeout(2500) });
   await step('メニュー', async () => { await p.keyboard.press('Escape'); await p.waitForTimeout(300); await p.click('#menub'); await p.waitForTimeout(400) });
   await step('撮影記録', async () => { await p.click('#logb'); await p.waitForTimeout(500) });
-  await step('このマップについて', async () => { await p.click('#logx'); await p.click('#menub'); await p.click('#infob'); await p.waitForTimeout(300) });
+  await step('晴れそうな行き先', async () => { await p.click('#logx'); await p.click('#menub'); await p.click('#fcopen'); await p.waitForTimeout(4000) });
+  await step('晴れそうな行き先（現在地から）', async () => { await p.click('#fcbase button[data-b="me"]'); await p.waitForTimeout(3000) });
+  await step('このマップについて', async () => { await p.click('#fcx'); await p.click('#menub'); await p.click('#infob'); await p.waitForTimeout(300) });
   await step('場所を選ぶ', async () => { await p.keyboard.press('Escape'); await p.waitForTimeout(300); if (await p.isVisible('#menu')) await p.click('#menux'); await p.click('#t-place'); await p.click('#placeb'); await p.waitForTimeout(500) });
   await step('場所から探す（太陽）', async () => { await p.keyboard.press('Escape'); await pick('三伏峠小屋'); await p.$eval('#geo .vmore', e => e.open = true) });
   await step('場所から探す（月）', async () => { await p.click('label:has(#b-moon)'); await p.waitForTimeout(1500) });
