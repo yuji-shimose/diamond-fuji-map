@@ -499,6 +499,8 @@ dialog.drawer h4{font-size:13px;margin:10px 0 6px;color:var(--mute);font-weight:
 .seg button{min-height:36px;padding:4px 12px;border-radius:18px;font-size:13px}
 .seg button[aria-pressed="true"]{background:var(--top);color:#fff;border-color:var(--top)}
 .nbc{display:grid;gap:8px;margin-bottom:6px}
+.fcl .nm{flex:1;width:auto;min-width:0}.fcl .nm>small{flex-wrap:wrap;gap:2px 0}
+#fcl .dlh{margin:12px 0 6px;font-size:14px}#fcl details>summary{cursor:pointer;font-size:14px;font-weight:700;margin:12px 0 6px;color:var(--mute)}
 .nbl{margin-top:8px}
 .nbl .nm{flex:1;width:auto}
 .nbl .dd{font-weight:700}.nbl .dd.su{color:#e03131}.nbl .dd.sa{color:#1c7ed6}
@@ -590,7 +592,7 @@ table.lgdt{width:100%;border-collapse:collapse;font-size:13px;font-variant-numer
 </div>
 </header>
 <dialog id="menu" class="drawer" aria-labelledby="menu-h"><div class="dh"><h2 id="menu-h">メニュー</h2><button type="button" id="menux" class="x" aria-label="閉じる">×</button></div>
-<section><button type="button" id="nbopen" class="mitem">近くで見られる日 <span aria-hidden="true">›</span></button><button type="button" id="logb" class="mitem">撮影記録 <span aria-hidden="true">›</span></button></section>
+<section><button type="button" id="nbopen" class="mitem">近くで見られる日 <span aria-hidden="true">›</span></button><button type="button" id="fcopen" class="mitem">晴れそうな行き先 <span aria-hidden="true">›</span></button><button type="button" id="logb" class="mitem">撮影記録 <span aria-hidden="true">›</span></button></section>
 <section><h3>凡例</h3><div class="leg" id="leg"></div></section>
 <section><h3>設定</h3><h4><label for="bm">背景地図</label></h4><select id="bm"></select><div id="bmmsg" hidden></div><h4><label for="langsel">言語 / Language</label></h4><select id="langsel" data-noi18n><option value="ja">日本語</option><option value="en">English</option></select></section>
 <section><h3>アプリとして使う</h3><button type="button" id="instb" class="mitem">ホーム画面に追加 <span aria-hidden="true">›</span></button><p class="mnote2" id="instn">一度開いた後は、電波がない山の上でも日付の計算や見え方プレビューが使えます（背景の地図は一度見た範囲だけ）。</p></section>
@@ -662,6 +664,11 @@ table.lgdt{width:100%;border-collapse:collapse;font-size:13px;font-variant-numer
 <div class="nbc"><div class="seg" id="nbbase" role="group" aria-label="基準"></div><div class="seg" id="nbr" role="group" aria-label="距離"></div></div>
 <p class="lsum" id="nbmsg"></p>
 <ul class="dl dlr nbl" id="nbl"></ul>
+</dialog>
+<dialog id="fc" class="sheet" aria-labelledby="fc-h"><div class="dh"><h2 id="fc-h">晴れそうな行き先</h2><button type="button" id="fcx" class="x" aria-label="閉じる">×</button></div>
+<div class="nbc"><div class="seg" id="fcbase" role="group" aria-label="基準"></div><div class="seg" id="fcr" role="group" aria-label="距離"></div></div>
+<p class="lsum" id="fcmsg"></p>
+<div id="fcl"></div>
 </dialog>
 <dialog id="mcal" class="sheet" aria-labelledby="mcal-h"><div class="dh"><h2 id="mcal-h">日付を選ぶ</h2><button type="button" id="mcalx" class="x" aria-label="閉じる">×</button></div>
 <div class="mnav"><button type="button" id="mprev" aria-label="前の月">‹</button><b id="mtitle" aria-live="polite"></b><button type="button" id="mtoday" class="mtoday">今日</button><button type="button" id="mnext" aria-label="次の月">›</button></div>
@@ -1896,6 +1903,70 @@ let nbRows=[];
 $('nbl').addEventListener('click',e=>{const b=e.target.closest('button.go');if(!b)return;const r=nbRows[+b.dataset.i];if(r)pvOpen(r.n.replace(/^★ /,''),r.la,r.lo,r.h,r.b)});
 $('nbopen').onclick=nbOpen;
 $('nbx').onclick=()=>$('nb').close();
+// ---- 晴れそうな行き先：16日先までに見られる日（有名な地点・お気に入り）を、天気の予報の良い順に並べる ----
+let fcSt={base:'all',r:50,job:0},fcRows=[];
+function fcOpen(){
+  if($('menu').open)$('menu').close();
+  if(fcSt.base==='obs'&&!st.obs)fcSt.base='all';
+  fcUi();$('fc').showModal();fcRun()}
+function fcUi(){
+  const o=st.obs;
+  $('fcbase').innerHTML=`<button type="button" data-b="all" aria-pressed="${fcSt.base==='all'}">すべての地点</button><button type="button" data-b="me" aria-pressed="${fcSt.base==='me'}">現在地から</button>`+(o?`<button type="button" data-b="obs" aria-pressed="${fcSt.base==='obs'}">${esc(o.name||'選んだ地点')}から</button>`:'');
+  $('fcr').style.display=fcSt.base==='all'?'none':'';
+  $('fcr').innerHTML=[30,50,100,200].map(k=>`<button type="button" data-r="${k}" aria-pressed="${fcSt.r===k}">${k} km</button>`).join('')}
+$('fcbase').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fcSt.base=b.dataset.b;fcUi();fcRun()});
+$('fcr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fcSt.r=+b.dataset.r;fcUi();fcRun()});
+// 天気の目安の順位：0 晴れそう・1 雲あり・2 くもり・3 雨かも・4 予報なし（wxRows と同じ分け方）
+function fcWx(e){
+  const a=wxAt(e.la,e.lo,e.b.t),f=wxAt(FUJI.lat,FUJI.lon,e.b.t);if(!a||!f)return {rk:4,hz:0,cc:101};
+  const cc=Math.max(a.cc,f.cc),pp=Math.max(a.pp,f.pp),rk=pp>=50?3:cc<=30?0:cc<=70?1:2;
+  const z=hazeOf(a,f,kmFuji(e.la,e.lo));
+  return {rk,cc,hz:rk<2&&z?{clear:0,soft:1,haze:2}[z.k]:0}}
+function fcRun(){
+  const id=++fcSt.job,body=st.body,x=TX[body];$('fcl').innerHTML='';fcRows=[];
+  let c=null;
+  if(fcSt.base==='obs'&&st.obs)c={lat:st.obs.lat,lon:st.obs.lon,name:st.obs.name||'選んだ地点'};
+  else if(fcSt.base==='me'){
+    if(mePos)c={lat:mePos[0],lon:mePos[1],name:'現在地'};
+    else{$('fcmsg').textContent='現在地を調べています…';if(meWatch==null&&navigator.geolocation){locPref('on');locStart(true)}
+      const t=setInterval(()=>{if(id!==fcSt.job||!$('fc').open){clearInterval(t);return}if(mePos){clearInterval(t);fcRun()}},500);return}}
+  const pts=[],seen=new Set(),km=(la,lo)=>c?map.distance([c.lat,c.lon],[la,lo])/1000:null;
+  for(const [n,la,lo,h] of PRE){const k=km(la,lo);if((k==null||k<=fcSt.r)&&!seen.has(n)){seen.add(n);pts.push([n,la,lo,h,k])}}
+  favs.forEach(f=>{const k=km(f.lat,f.lon);if(k==null||k<=fcSt.r)pts.push(['★ '+f.name,f.lat,f.lon,f.h,k])});
+  // 今日から16日分（予報のある範囲）の日付
+  const now=Date.now(),days=[];for(let k=0;k<16;k++){const d=new Date(now+9*3600000+k*864e5);days.push([d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate()])}
+  const ev=[];let i=0;
+  $('fcmsg').textContent=`${c?`${c.name}から ${fcSt.r} km 以内の`:'すべての'} ${pts.length} 地点で、16日先までの${x.name}を調べています…`;
+  const step=()=>{if(id!==fcSt.job||!$('fc').open)return;const t0=performance.now();
+    while(i<pts.length&&performance.now()-t0<40){const [n,la,lo,h,k]=pts[i++];
+      for(const [y,m,d] of days){const r=dayRec(la,lo,h,y,m,d,body);if(r&&r.t>now-30*60000&&wxIn(r.t))ev.push({n,la,lo,h,k,b:{...r,y,m,d}})}}
+    if(i<pts.length){setTimeout(step,0);return}
+    if(!ev.length){fcShow([],c,x,id);return}
+    $('fcmsg').textContent=`${ev.length} 回分の天気の予報を読み込んでいます…`;
+    wxGet([[FUJI.lat,FUJI.lon],...ev.map(e=>[e.la,e.lo])]).then(()=>fcShow(ev,c,x,id))};
+  step()}
+function fcShow(ev,c,x,id){
+  if(id!==fcSt.job||!$('fc').open)return;
+  ev.forEach(e=>e.w=fcWx(e));
+  // 目安ごとにまとめ、同じ目安の中はかすみにくい順・日付の順（行き先を日付で選びやすくする）
+  ev.sort((p,q)=>p.w.rk-q.w.rk||p.w.hz-q.w.hz||p.b.t-q.b.t||p.w.cc-q.w.cc);
+  fcRows=ev;
+  const nw=ev.filter(e=>e.w.rk<4).length,good=ev.filter(e=>e.w.rk===0).length;
+  if(!ev.length){$('fcmsg').innerHTML=`<span>${c?`${esc(c.name)}から ${fcSt.r} km 以内の地点では`:'有名な地点・お気に入りでは'}、16日先までに${x.name}は見られません。${c?'距離を広げてみてください。':''}</span>`;return}
+  $('fcmsg').innerHTML=`<b>16日先までに ${ev.length} 回</b><span>${nw?`天気の予報の良い順（晴れそう ${good} 回）。見る場所と富士山のあたりの雲・雨の予報で並べています。`:'天気の予報を読み込めませんでした。日付の順に並べています。'}</span>`;
+  const row=(e,i)=>{const b=e.b,w=new Date(Date.UTC(b.y,b.m-1,b.d)).getUTCDay(),hn=holName(b.y,b.m,b.d),cl=w===0||hn?' su':w===6?' sa':'';
+    return `<li><button type="button" class="go" data-i="${i}"><span class="tag" style="background:${b.rise?x.c[0]:x.c[1]}">${b.rise?x.rise:x.set}</span><span class="nm"><span class="dd${cl}">${b.m}月${b.d}日（${WD[w]}${hn?'・祝':''}）<b class="nbt">${hm(b.t)}</b></span><small>${esc(e.n)}${e.k!=null?`・${kmTx(e.k)} km`:''}</small></span><span class="ar" aria-hidden="true">›</span></button></li>`};
+  const G=[['☀ 晴れそう',0],['⛅ 雲あり',1],['☁ くもり',2],['☂ 雨かも',3],['予報なし',4]];
+  let html='',low='';
+  for(const [h,rk] of G){const rs=ev.map((e,i)=>[e,i]).filter(([e])=>e.w.rk===rk);if(!rs.length)continue;
+    const part=`<h3 class="dlh">${h}（${rs.length}）</h3><ul class="dl dlr fcl">${rs.map(([e,i])=>row(e,i)).join('')}</ul>`;
+    // くもり・雨は、晴れそうな日があるときは畳んでおく
+    if(rk>=2&&rk<4&&nw&&ev.some(e=>e.w.rk<2))low+=part;else html+=part}
+  $('fcl').innerHTML=html+(low?`<details><summary>くもり・雨の日も見る</summary>${low}</details>`:'');
+  wxRows([...$('fcl').querySelectorAll('button.go')].map(el=>{const e=fcRows[+el.dataset.i];return {el:el.querySelector('.nm'),lat:e.la,lon:e.lo,t:e.b.t}}))}
+$('fcl').addEventListener('click',e=>{const b=e.target.closest('button.go');if(!b)return;const r=fcRows[+b.dataset.i];if(r)pvOpen(r.n.replace(/^★ /,''),r.la,r.lo,r.h,r.b)});
+$('fcopen').onclick=fcOpen;
+$('fcx').onclick=()=>$('fc').close();
 function pvOpen(name,lat,lon,h,r){
   if(!r)return;
   pv={name,o:{lat,lon,h},r,body:st.body,zoom:1.2,cache:{},day:0,c:r.t};
