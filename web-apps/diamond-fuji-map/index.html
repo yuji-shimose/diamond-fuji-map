@@ -400,7 +400,7 @@ dialog.favd::backdrop{background:rgba(0,0,0,.45)}
 .calbtn{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:8px;font-size:15px;text-decoration:none;font-weight:700}
 a.calbtn.pri{background:var(--top);color:#fff}
 .wx{display:inline-block;margin-left:6px;vertical-align:1px;font-size:12px;font-weight:700;border-radius:99px;padding:0 8px;line-height:1.6}
-.wx.ok{background:#fff3bf;color:#7a5b00}.wx.mid{background:#e9ecef;color:#495057}.wx.ng{background:#ced4da;color:#343a40}.wx.rain{background:#d0ebff;color:#1864ab}.wx.hz{background:#f3e8d6;color:#7c5a2c}
+.wx.ok{background:#fff3bf;color:#7a5b00}.wx.mid{background:#e9ecef;color:#495057}.wx.ng{background:#ced4da;color:#343a40}.wx.rain{background:#d0ebff;color:#1864ab}.wx.hz{background:#f3e8d6;color:#7c5a2c}.wx.tp{background:#e7f5ff;color:#1c4f7c;font-weight:600}
 .wxn{font-size:12px;margin-top:8px}
 .mnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 6px}
 .mnav b{font-size:18px}
@@ -518,7 +518,7 @@ dialog.drawer h4{font-size:13px;margin:10px 0 6px;color:var(--mute);font-weight:
 .pvph{margin:6px 0 0;font-size:13px}.pvph:empty{display:none}
 .rf{margin:8px 0 0;font-size:14px}.rf .rfok{color:#2f9e44}.rf .rfng{color:#c92a2a}
 .wxb small.calm{color:#2f9e44;font-weight:700}
-.wxb small.vclear,.rf .vclear{color:#2f9e44;font-weight:700}.wxb small.vhaze,.rf .vhaze{color:#9c5b12;font-weight:700}
+.wxb small.vclear,.rf .vclear{color:#2f9e44;font-weight:700}.wxb small.vhaze,.rf .vhaze{color:#9c5b12;font-weight:700}.wxb small.cold,.rf .cold{color:#1971c2;font-weight:700}
 .guide #gpage{text-align:center;min-height:220px;display:grid;align-content:start;gap:6px;padding-top:8px}
 .guide .gic{font-size:44px;line-height:1.2}
 .guide h3{margin:4px 0 0;font-size:18px}
@@ -600,7 +600,7 @@ table.lgdt{width:100%;border-collapse:collapse;font-size:13px;font-variant-numer
 <h3>計算方法</h3>
 <p>太陽の位置は天文計算の簡易式、月の位置はMeeusの式（ELP-2000/82 の主な項）で計算し、観測地点から見た位置（視差）、地球の丸み、大気の屈折を含めています。目安の精度は、太陽は日付が±1日・時刻が数分、月は時刻が数分です。手前の地形による遮りは、国土地理院の標高タイルを約300 m（富士山から約120 km以遠は約1 km）の格子に間引いたデータで判定しています。細かい尾根、木、建物、天候は考慮していません。富士山そのもの（山頂から10 km以内）は判定から除き、山頂は剣ヶ峰（3,776 m）としています。月は1日に数度動くため、同じ場所で毎月見られるわけではありません。山頂から1°以内をかすめる日も候補として表示します。</p>
 <h3>天気の目安</h3>
-<p>一覧の ☀⛅☁☂ は、見る場所と富士山のあたりの雲の量・降水確率から出した目安です（Open-Meteo の予報、16日先まで）。🌫 は空の澄み具合の目安で、晴れていても空気がかすんで富士山が見えにくそうな日に付けます。予報の見通せる距離（地上付近、見る場所と富士山のうち短いほう）が、富士山までの距離（20 km より遠い所は 20 km）の半分未満で「かすみそう」、届かなければ「少しかすみそう」です。予報の見通しは地上付近の値なので、山の上や遠くの空とは違うことがあります。</p>
+<p>一覧の ☀⛅☁☂ は、見る場所と富士山のあたりの雲の量・降水確率から出した目安です（Open-Meteo の予報、16日先まで）。🌫 は空の澄み具合の目安で、晴れていても空気がかすんで富士山が見えにくそうな日に付けます。予報の見通せる距離（地上付近、見る場所と富士山のうち短いほう）が、富士山までの距離（20 km より遠い所は 20 km）の半分未満で「かすみそう」、届かなければ「少しかすみそう」です。予報の見通しは地上付近の値なので、山の上や遠くの空とは違うことがあります。気温（体感温度）は、見られる時刻の見る場所の予報です。体感温度は風と湿度を考えた値で、待つ間の服装の目安にしてください。</p>
 <h3>見え方プレビュー</h3>
 <p>山の形は国土地理院の標高データから計算しています。手前の木や建物は入っていません。レンズの焦点距離はフルサイズ（35mm判）の値です。APS-C では約 2/3、マイクロフォーサーズでは約 1/2 の数字で同じ写りになります。</p>
 <h3>グレーの地域</h3>
@@ -1341,13 +1341,15 @@ const wxCache=new Map(),wxKey=(la,lo)=>la.toFixed(2)+','+lo.toFixed(2);
 async function wxGet(pts){
   const need=[...new Set(pts.map(([a,b])=>wxKey(a,b)))].filter(k=>{const c=wxCache.get(k);return !c||Date.now()-c.at>30*60000});
   for(let i=0;i<need.length;i+=50){const part=need.slice(i,i+50);
-    try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+part.map(k=>k.split(',')[0]).join(',')+'&longitude='+part.map(k=>k.split(',')[1]).join(',')+'&hourly=cloud_cover,precipitation_probability,wind_speed_10m,visibility&wind_speed_unit=ms&timezone=Asia%2FTokyo&forecast_days=16');
+    try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+part.map(k=>k.split(',')[0]).join(',')+'&longitude='+part.map(k=>k.split(',')[1]).join(',')+'&hourly=cloud_cover,precipitation_probability,wind_speed_10m,visibility,temperature_2m,apparent_temperature&wind_speed_unit=ms&timezone=Asia%2FTokyo&forecast_days=16');
       if(!r.ok)throw 0;let j=await r.json();if(!Array.isArray(j))j=[j];
-      j.forEach((x,n)=>{const h=x.hourly;wxCache.set(part[n],{at:Date.now(),t0:Date.parse(h.time[0]+':00+09:00'),cc:h.cloud_cover,pp:h.precipitation_probability,ws:h.wind_speed_10m,vs:h.visibility})});
+      j.forEach((x,n)=>{const h=x.hourly;wxCache.set(part[n],{at:Date.now(),t0:Date.parse(h.time[0]+':00+09:00'),cc:h.cloud_cover,pp:h.precipitation_probability,ws:h.wind_speed_10m,vs:h.visibility,tc:h.temperature_2m,ta:h.apparent_temperature})});
     }catch(e){part.forEach(k=>wxCache.set(k,{at:Date.now()-25*60000}))}}
 }
 function wxAt(la,lo,t){const w=wxCache.get(wxKey(la,lo));if(!w||!w.cc)return null;const i=Math.round((t-w.t0)/3600000);
-  return i>=0&&i<w.cc.length&&w.cc[i]!=null?{cc:w.cc[i],pp:w.pp?.[i]??0,ws:w.ws?.[i]??null,vs:w.vs?.[i]??null}:null}
+  return i>=0&&i<w.cc.length&&w.cc[i]!=null?{cc:w.cc[i],pp:w.pp?.[i]??0,ws:w.ws?.[i]??null,vs:w.vs?.[i]??null,tc:w.tc?.[i]??null,ta:w.ta?.[i]??null}:null}
+// 気温の表示：負の数は −（全角の長さのマイナス）で、-0 は 0 にする
+const degTx=n=>{const r=Math.round(n);return (r<0?'−':'')+Math.abs(r)};
 // 空の澄み具合：見る場所と富士山の見通せる距離（予報の visibility、短いほう）を、富士山までの距離（20 km まで）と比べる
 // 地上付近の値で、富士山の上のほうは霞の層より上に出るため、20 km 見通せれば遠くても見えやすいとみなす
 function hazeOf(a,f,km){const v=[a?.vs,f?.vs].filter(x=>x!=null);if(!v.length)return null;const vk=Math.min(...v)/1000,need=Math.min(km,20);
@@ -1366,10 +1368,12 @@ async function wxRows(items,noteIn){
     x.el.querySelectorAll('.wx').forEach(e=>e.remove());
     const sp=document.createElement('span');sp.className='wx '+k;sp.textContent=`${ic} ${tx}`;
     const hz=hazeOf(a,f,kmFuji(x.lat,x.lon));
-    sp.title=`天気の予報：雲の量 ${a.cc}%（この場所）・${f.cc}%（富士山）、降水確率 ${pp}%`+(hz?`、見通し 約 ${Math.round(hz.vk)} km（富士山まで ${Math.round(hz.km)} km）`:'');
+    sp.title=`天気の予報：雲の量 ${a.cc}%（この場所）・${f.cc}%（富士山）、降水確率 ${pp}%`+(hz?`、見通し 約 ${Math.round(hz.vk)} km（富士山まで ${Math.round(hz.km)} km）`:'')+(a.tc!=null?`、気温 ${degTx(a.tc)}℃（体感 ${degTx(a.ta??a.tc)}℃）`:'');
     const sub=x.el.querySelector(':scope>small');(sub||x.el).append(sp);
     // 晴れていてもかすんで富士山が見えにくい日に印を付ける（くもり・雨の日は付けない）
     if(hz&&hz.k!=='clear'&&(k==='ok'||k==='mid')){const hs=document.createElement('span');hs.className='wx hz';hs.textContent=`🌫 ${hz.tx}`;hs.title=sp.title;(sub||x.el).append(hs)}
+    // その時刻の見る場所の気温と体感温度（待つ間の寒さの目安）
+    if(a.tc!=null){const tp=document.createElement('span');tp.className='wx tp';tp.textContent=`${degTx(a.tc)}℃・体感 ${degTx(a.ta??a.tc)}℃`;tp.title=sp.title;(sub||x.el).append(tp)}
     any=true}
 }
 // 現在地から近い見える場所：線の上でいちばん近い地点と、地点を近い順に
@@ -1954,8 +1958,11 @@ function pvWx(t){
       rfm=v?`<p class="rf">逆さ富士（${lk}）：${v}（${hm(t)}ごろの風 ${w0.toFixed(1)} m/s）</p>`:''}
     const km=kmFuji(o.lat,o.lon),hzs=hs.map(h=>hazeOf(wxAt(o.lat,o.lon,h),wxAt(FUJI.lat,FUJI.lon,h),km)),hz0=hazeOf(wxAt(o.lat,o.lon,t),wxAt(FUJI.lat,FUJI.lon,t),km);
     const vr=hzs.some(Boolean)?`<div class="wxr"><span class="wxl">見通し km</span>${hzs.map(z=>`<span class="wxb"><small class="${z?'v'+z.k:''}">${z?Math.round(z.vk):'－'}</small></span>`).join('')}</div>`:'';
+    const tr=hs.some(h=>wxAt(o.lat,o.lon,h)?.tc!=null)?`<div class="wxr"><span class="wxl">気温 ℃</span>${hs.map(h=>{const w=wxAt(o.lat,o.lon,h);return `<span class="wxb"><small class="${w?.tc!=null&&w.tc<=0?'cold':''}">${w?.tc!=null?degTx(w.tc):'－'}</small></span>`}).join('')}</div>`:'';
+    const w0=wxAt(o.lat,o.lon,t),ta=w0?.ta??w0?.tc;
+    const tm=w0?.tc!=null?`<p class="rf">現地の寒さ：<b class="${ta<=0?'cold':''}">${degTx(w0.tc)}℃・体感 ${degTx(ta)}℃</b>（${hm(t)}ごろ${ta<=-5?'、しっかり防寒を':ta<=0?'、手袋・帽子があると安心':''}）</p>`:'';
     const vm=hz0?`<p class="rf">空の澄み具合：<b class="v${hz0.k}">${hz0.tx}</b>（${hm(t)}ごろの見通し 約 ${Math.round(hz0.vk)} km、富士山まで ${Math.round(km)} km）</p>`:'';
-    el.innerHTML=row(o.lat,o.lon,'見る場所')+row(FUJI.lat,FUJI.lon,'富士山')+vr+rf+`<div class="wxr wxh"><span class="wxl"></span>${hs.map((h,i)=>`<span class="wxb${i===evh?' now':''}"><small>${new Date(h+9*3600000).getUTCHours()}時</small></span>`).join('')}</div><p class="pvn">棒は雲の量。黄色＝晴れそう・灰色＝雲あり・濃い灰色＝くもり・☂＝雨かも${lk?'。逆さ富士は風 2 m/s 以下で映りやすくなります':''}${vr?'。見通しは地上付近の見通せる距離（見る場所と富士山の短いほう）':''}</p>`+vm+rfm})}
+    el.innerHTML=row(o.lat,o.lon,'見る場所')+row(FUJI.lat,FUJI.lon,'富士山')+tr+vr+rf+`<div class="wxr wxh"><span class="wxl"></span>${hs.map((h,i)=>`<span class="wxb${i===evh?' now':''}"><small>${new Date(h+9*3600000).getUTCHours()}時</small></span>`).join('')}</div><p class="pvn">棒は雲の量。黄色＝晴れそう・灰色＝雲あり・濃い灰色＝くもり・☂＝雨かも${lk?'。逆さ富士は風 2 m/s 以下で映りやすくなります':''}${vr?'。見通しは地上付近の見通せる距離（見る場所と富士山の短いほう）':''}</p>`+tm+vm+rfm})}
 const pvCur=()=>{const d=pv.days.find(v=>v.k===pv.day);return d.base?pv.r:{...pv.r,t:d.t,diff:0}};
 $('pvcal').onclick=()=>{if(pv)calOpen(pv.name,pv.o.lat,pv.o.lon,pvCur())};
 $('pvall').onclick=()=>{if(!pv)return;const t=pvCur().t,d=new Date(t+9*3600000),{o}=pv;$('pv').close();
