@@ -44,7 +44,9 @@
     '届かない': 'Out of reach', '1倍': '1×', '24mm 未満': 'under 24 mm',
     '○ 見えた': '○ Seen', '△ 少し': '△ Partly', '× 見えなかった': '× Not seen', '保存しました。': 'Saved.', '記録を消す': 'Delete',
     '晴れそう': 'Clear', '雲あり': 'Some clouds', 'くもり': 'Cloudy', '雨かも': 'Rain likely',
-    '見る場所': 'Your spot', '富士山': 'Mt. Fuji', '風 m/s': 'Wind m/s',
+    '見る場所': 'Your spot', '富士山': 'Mt. Fuji', '風 m/s': 'Wind m/s', '見通し km': 'Vis. km',
+    '澄んでいそう': 'clear air', '少しかすみそう': 'slightly hazy', 'かすみそう': 'hazy', '晴れでもかすみそう': 'Hazy even if clear',
+    '🌫 少しかすみそう': '🌫 Slightly hazy', '🌫 かすみそう': '🌫 Hazy',
     '映りそう': 'likely', '少し揺れそう': 'some ripples', '映りにくい': 'unlikely',
     '次へ': 'Next', '戻る': 'Back', 'はじめる': 'Start', '使い方': 'How to use', '閉じる': 'Close',
     '今日': 'Today', '明日': 'Tomorrow', '検索': 'Search', '変更': 'Change',
@@ -96,6 +98,8 @@
     '予報を読み込んでいます…': 'Loading forecast…', '予報を取得できませんでした（電波のない所では表示されません）。': 'Could not load the forecast (not available offline).',
     '棒は雲の量。黄色＝晴れそう・灰色＝雲あり・濃い灰色＝くもり・☂＝雨かも': 'Bars show cloud cover. Yellow = clear, gray = some clouds, dark = cloudy, ☂ = rain likely',
     '棒は雲の量。黄色＝晴れそう・灰色＝雲あり・濃い灰色＝くもり・☂＝雨かも。逆さ富士は風 2 m/s 以下で映りやすくなります': 'Bars show cloud cover. Yellow = clear, gray = some clouds, dark = cloudy, ☂ = rain likely. Reflections are likely at wind ≤ 2 m/s',
+    '棒は雲の量。黄色＝晴れそう・灰色＝雲あり・濃い灰色＝くもり・☂＝雨かも。見通しは地上付近の見通せる距離（見る場所と富士山の短いほう）': 'Bars show cloud cover. Yellow = clear, gray = some clouds, dark = cloudy, ☂ = rain likely. Visibility is the forecast near-ground visibility (the shorter of your spot and Mt. Fuji)',
+    '棒は雲の量。黄色＝晴れそう・灰色＝雲あり・濃い灰色＝くもり・☂＝雨かも。逆さ富士は風 2 m/s 以下で映りやすくなります。見通しは地上付近の見通せる距離（見る場所と富士山の短いほう）': 'Bars show cloud cover. Yellow = clear, gray = some clouds, dark = cloudy, ☂ = rain likely. Reflections are likely at wind ≤ 2 m/s. Visibility is the forecast near-ground visibility (the shorter of your spot and Mt. Fuji)',
     '今の富士山をライブカメラで見る：': 'Live cameras of Mt. Fuji:', '静岡県側（県の富士山ビュー）↗': 'Shizuoka side ↗', '山梨県側（富士五湖TV）↗': 'Yamanashi side (Fujigoko TV) ↗',
     'この地点の作例の写真を探す ↗': 'Find example photos of this spot ↗',
     '当日になると「見えた／見えなかった」とメモを残せます（メニューの「撮影記録」で一覧）。': 'On the day you can log whether you saw it and add notes (see Menu → Photo log).',
@@ -203,6 +207,9 @@
     [/^撮影記録 (\d+) 回（見えた (\d+) 回）$/, (m, n, k) => `Photo log: ${n} visit${n > 1 ? 's' : ''} (seen ${k})`],
     [/^(.+?)に映る逆さ富士も狙える地点です。16日以内なら風の予報から映りやすさを出します。$/, (m, l) => `You can also catch Fuji reflected in ${l} here. Within 16 days, the wind forecast shows how likely it is.`],
     [/逆さ富士（(.+?)）：/, (m, l) => `Reflection (${l}): `],
+    [/^空の澄み具合：/, () => 'Air clarity:\uE002'],
+    [/^（(\d+:\d\d)ごろの見通し 約 (\d+) km、富士山まで (\d+) km）$/, (m, t, v, k) => `\uE002(visibility around ${t}: about ${v} km; Mt. Fuji is ${k} km away)`],
+    [/^天気の予報：雲の量 (\d+)%（この場所）・(\d+)%（富士山）、降水確率 (\d+)%(?:、見通し 約 (\d+) km（富士山まで (\d+) km）)?$/, (m, a, f, p, v, k) => `Forecast: cloud cover ${a}% (here), ${f}% (Mt. Fuji); chance of rain ${p}%` + (v ? `; visibility about ${v} km (Mt. Fuji is ${k} km away)` : '')],
     [/（(\d+:\d\d)ごろの風 ([\d.]+) m\/s）/, (m, t, w) => ` (wind around ${t}: ${w} m/s)`],
     [/^(.+?)から富士山頂$/, (m, a) => `From ${a === '現在地' ? 'your location' : a} to the summit`],
     [/^(右|左)へ (\d+)°$/, (m, d, n) => `Turn ${d === '右' ? 'right' : 'left'} ${n}°`],
@@ -314,7 +321,7 @@
     d.insertAdjacentHTML('beforeend', `<h3>Methods</h3>
 <p>The sun's position uses a simplified astronomical formula and the moon's uses Meeus's formulas (main terms of ELP-2000/82), including parallax from the observer, the earth's curvature and atmospheric refraction. Accuracy is about ±1 day and a few minutes for the sun, and a few minutes for the moon. Blocking by terrain is judged from GSI elevation tiles resampled to about 300 m (about 1 km beyond 120 km from Mt. Fuji). Small ridges, trees, buildings and weather are not considered. Mt. Fuji itself (within 10 km of the summit) is excluded, and the summit is Kengamine (3,776 m). The moon moves several degrees a day, so a place does not see Pearl Fuji every month. Days when it passes within 1° of the summit are also listed.</p>
 <h3>Weather</h3>
-<p>The ☀⛅☁☂ marks are estimates from forecast cloud cover and precipitation probability at your spot and at Mt. Fuji (Open-Meteo, up to 16 days ahead).</p>
+<p>The ☀⛅☁☂ marks are estimates from forecast cloud cover and precipitation probability at your spot and at Mt. Fuji (Open-Meteo, up to 16 days ahead). 🌫 is an air-clarity estimate for days when haze may hide Mt. Fuji even under clear skies. It compares forecast near-ground visibility (the shorter of your spot and Mt. Fuji) with the distance to Mt. Fuji (capped at 20 km): under half is "hazy", short of it is "slightly hazy". Near-ground visibility can differ from conditions on mountains or across the distant sky.</p>
 <h3>View preview</h3>
 <p>The mountain shape is computed from GSI elevation data; trees and buildings in front are not included. Focal lengths are full-frame (35 mm) values; use about 2/3 for APS-C and 1/2 for Micro Four Thirds.</p>
 <h3>Gray areas</h3>
