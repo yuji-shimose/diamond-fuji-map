@@ -23,7 +23,6 @@ object L {
         "毛無山" to "Mt. Kenashi",
         "雨ヶ岳" to "Mt. Amagatake",
         "竜ヶ岳" to "Mt. Ryugatake",
-        "本栖湖" to "Lake Motosu",
         "朝霧高原" to "Michi-no-Eki Asagiri Kogen",
         "七面山" to "Mt. Shichimen",
         "身延山" to "Mt. Minobu",
