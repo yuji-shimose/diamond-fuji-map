@@ -53,8 +53,8 @@ function grab() {
   await p.goto(base); await p.waitForTimeout(3000);
   await step('使い方', async () => { for (let i = 0; i < 3; i++) { await look('使い方'); await p.click('#gnext') } await p.click('#guidex') });
   await step('日付から探す', async () => { await p.click('#next'); await p.waitForTimeout(2000) });
-  await step('ポップアップ', async () => { await p.click('#sum button[data-i="0"]'); await p.waitForTimeout(800) });
-  await step('見え方', async () => { await p.click('#spinfo .acts button >> nth=0'); await p.waitForTimeout(1500); await p.$eval('#pv', e => e.scrollTop = e.scrollHeight) });
+  // 一覧の地点を押すと、地図の地点のカードを出したうえで見え方プレビューが開く
+  await step('見え方', async () => { await p.click('#sum button[data-i="0"]'); await p.waitForTimeout(1500); await p.$eval('#pv', e => e.scrollTop = e.scrollHeight) });
   await step('方角ガイド', async () => { await p.click('#pvcmp'); await p.waitForTimeout(500) });
   await step('カレンダー登録', async () => { await p.click('#cmpx'); await p.click('#pvcal'); await p.waitForTimeout(500) });
   await step('近くで見られる日', async () => { await p.click('#calx'); await p.click('#pvx'); await p.click('#nbday'); await p.waitForTimeout(4000) });
